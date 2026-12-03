@@ -349,6 +349,7 @@ internal sealed class DrawerManager : IDisposable
         var session = await SteamSession.GetAsync(interactive: true);
         if (session == null) return null;
         var count = await SteamLibrary.FetchOwnedAsync(session);
+        _steamExpiredSaid = false;
         _file.SteamLinked = true;
         Save();
         _ = RescanGamesAsync();
@@ -424,6 +425,8 @@ internal sealed class DrawerManager : IDisposable
         foreach (var id in ids) IconLoader.Forget(id);
     }
 
+    private bool _steamExpiredSaid;
+
     // The saved browser session gives a fresh token silently; when Steam wants a new sign-in, say so once.
     private async Task RefreshSteamOwnedAsync()
     {
@@ -432,9 +435,13 @@ internal sealed class DrawerManager : IDisposable
             var session = await SteamSession.GetAsync(interactive: false);
             if (session == null)
             {
-                Notice?.Invoke("Steam", "Steam 로그인이 풀렸습니다. 게임 위젯이나 서랍의 게임 카드를 우클릭해 \"Steam 다시 로그인\"을 누르면 보유 게임이 갱신됩니다.");
+                // Said once per run: this is retried at every rescan (10 minutes), and it used to notify each time.
+                if (!_steamExpiredSaid)
+                    Notice?.Invoke("Steam", "Steam 로그인이 풀렸습니다. 게임 위젯이나 서랍의 게임 카드를 우클릭해 \"Steam 다시 로그인\"을 누르면 보유 게임이 갱신됩니다.");
+                _steamExpiredSaid = true;
                 return;
             }
+            _steamExpiredSaid = false;
             await SteamLibrary.FetchOwnedAsync(session);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException

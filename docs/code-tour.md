@@ -70,7 +70,10 @@ build/
   Games/                 런처(Steam·Epic·GOG)의 게임 목록. 비밀번호는 다루지 않는다.
     GameCatalog.cs       세 런처를 합쳐 읽고, id("game:steam:108600")로 찾고, 실행/설치 URL을 만든다.
     SteamLibrary.cs      설치 게임은 appmanifest(.acf), 보유 게임은 Web API(로그인 세션의 토큰), 그림은 Steam의 캐시 폴더.
-    SteamSession.cs      로그인 창 → 쿠키에서 SteamID, 스토어에서 webapi_token. 하루 뒤엔 창 없이 다시 받는다.
+    SteamSession.cs      로그인 창 → 로그인 쿠키(steamLoginSecure)에서 SteamID와 API용 토큰을 함께 읽는다. 토큰은 하루짜리라, 다 됐으면
+                         로그인된 페이지를 한 번 열어 Steam이 쿠키를 새로 주게 한 뒤 다시 읽는다(창 없이). 그래도 안 되면 로그인이 정말 끝난 것.
+                         0.8.3까지는 스토어의 특정 주소에서 토큰을 받았는데, 2026년 11월 말 Steam이 그 주소를 일반 웹페이지로 바꿔서
+                         로그인은 멀쩡한데 "로그인이 풀렸다"는 알림이 10분마다 떴다. 쿠키의 토큰은 같은 종류라 그 요청이 필요 없다.
     BrowserSession.cs    ★ 내장 브라우저(WebView2, 유일한 NuGet 의존성). 계정 연동의 공통 부품: 창 띄우기, 쿠키 읽기, 페이지 글 가져오기.
     Accounts.cs          계정 카드의 데이터: IAccountSource(Steam/GOG/Epic). 로그인·로그아웃·프로필 가져오기. 새 런처 계정은 여기에 클래스 하나.
     EpicLibrary.cs       설치 게임은 Manifests\*.item, 보유 게임은 런처의 catcache.bin(base64 JSON).
