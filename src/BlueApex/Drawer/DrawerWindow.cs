@@ -850,7 +850,12 @@ internal sealed class DrawerWindow : Window
     {
         var menu = new ContextMenu();
         if (_drawer.SteamLinked)
+        {
+            // "Linked" only means the user signed in once; Steam ends sessions on its own, so signing in
+            // again must stay reachable. (It used to be replaced by "로그아웃", leaving no way back in.)
+            menu.Items.Add(MenuItem("Steam 다시 로그인 (로그인이 풀렸을 때)...", LinkSteam));
             menu.Items.Add(MenuItem("Steam 로그아웃 (보유 게임 목록 지우기)", _drawer.UnlinkSteam));
+        }
         else
             menu.Items.Add(MenuItem("Steam 로그인 (보유한 게임 전부 불러오기)...", LinkSteam));
         var epic = MenuItem(EpicLibrary.IsLauncherInstalled
@@ -882,25 +887,10 @@ internal sealed class DrawerWindow : Window
     }
 
     // Opens Steam's sign-in page in an embedded browser window; the session then fetches the owned list.
-    private async void LinkSteam()
+    private void LinkSteam()
     {
         Hide(); // the drawer is topmost and would sit over the login window
-        try
-        {
-            var count = await _drawer.LinkSteamAsync();
-            if (count != null)
-                MessageBox.Show($"Steam 게임 {count}개를 불러왔습니다.", "BlueApex", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException)
-        {
-            MessageBox.Show("로그인 창을 띄우려면 Microsoft Edge WebView2 런타임이 필요합니다.\nWindows 11에는 들어 있고, 없으면 Microsoft 사이트에서 'WebView2 Runtime'을 설치하면 됩니다.",
-                "BlueApex", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException
-                                   or System.Text.Json.JsonException or System.Runtime.InteropServices.COMException)
-        {
-            MessageBox.Show("Steam 로그인에 실패했습니다.\n" + ex.Message, "BlueApex", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        SteamLogin.Run(_drawer);
     }
 
     // Tiles are built a page at a time ("더 보기" adds the next page); a search builds

@@ -432,7 +432,7 @@ internal sealed class DrawerManager : IDisposable
             var session = await SteamSession.GetAsync(interactive: false);
             if (session == null)
             {
-                Notice?.Invoke("Steam", "Steam 로그인이 만료되었습니다. 서랍의 게임 카드에서 다시 로그인하면 보유 게임이 갱신됩니다.");
+                Notice?.Invoke("Steam", "Steam 로그인이 풀렸습니다. 게임 위젯이나 서랍의 게임 카드를 우클릭해 \"Steam 다시 로그인\"을 누르면 보유 게임이 갱신됩니다.");
                 return;
             }
             await SteamLibrary.FetchOwnedAsync(session);

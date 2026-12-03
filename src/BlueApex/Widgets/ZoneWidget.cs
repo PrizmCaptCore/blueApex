@@ -323,6 +323,14 @@ internal sealed class ZoneWidget : IInternalWidget
             yield return new WidgetMenuItem("설정 (이미지 선택, 스크롤 방향)...", OpenSettings);
             yield return new WidgetMenuItem("라이브러리 다시 읽기", Refresh);
             yield return new WidgetMenuItem(Horizontal ? "세로로 스크롤" : "가로로 스크롤", () => SetHorizontal(!Horizontal));
+            // The games widget is where most people look at their Steam games, so signing in (again) is offered
+            // here too, not only on the drawer's games card.
+            if (Covers && _settings.Id is "" or "steam")
+            {
+                yield return WidgetMenuItem.Separator;
+                yield return new WidgetMenuItem(_drawer.SteamLinked ? "Steam 다시 로그인 (로그인이 풀렸을 때)..." : "Steam 로그인 (보유한 게임 전부 불러오기)...",
+                    () => SteamLogin.Run(_drawer));
+            }
         }
     }
 
